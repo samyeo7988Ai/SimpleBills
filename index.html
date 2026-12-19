@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102a43"><meta name="description" content="SAM BUSINESS - 椰酒哥Sam商业管理系统">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
+<title>SAM BUSINESS</title>
+</head>
+<body>
+<header><div><div class="brand">SAM BUSINESS</div><small>椰酒哥Sam · 椰花露</small></div><button id="langBtn" class="ghost">中文 / EN</button></header>
+<nav id="tabs">
+<button data-tab="home" class="active">首页</button><button data-tab="invoice">开单</button><button data-tab="records">单据</button><button data-tab="products">产品</button><button data-tab="customers">客户</button><button data-tab="settings">设置</button>
+</nav>
+<main>
+<section id="home" class="page active">
+<h2>经营概览 <small>Dashboard</small></h2>
+<div class="stats"><article><small>本月销售 / Sales</small><strong id="salesTotal">RM 0.00</strong></article><article><small>未收款 / Outstanding</small><strong id="dueTotal">RM 0.00</strong></article><article><small>单据数量 / Documents</small><strong id="docCount">0</strong></article><article><small>客户数量 / Customers</small><strong id="customerCount">0</strong></article></div>
+<div class="panel"><h3>快捷操作</h3><button class="primary" data-go="invoice">＋ 新建销售单 / New invoice</button><button data-go="products">管理产品</button><button data-go="customers">管理客户</button></div>
+<div class="panel"><h3>最近单据 / Recent documents</h3><div id="recent"></div></div>
+</section>
+<section id="invoice" class="page">
+<h2>新建销售单 <small>New Invoice</small></h2>
+<div class="panel">
+<label>单据类型 / Type<select id="docType"><option value="Invoice">销售发票 Invoice</option><option value="Cash Sale">现金销售 Cash Sale</option><option value="Quotation">报价单 Quotation</option><option value="Receipt">收据 Receipt</option></select></label>
+<label>客户 / Customer<select id="invoiceCustomer"></select></label>
+<label>日期 / Date<input id="invoiceDate" type="date"></label>
+<div class="divider"></div><h3>商品项目 / Items</h3>
+<div class="itemrow"><select id="itemProduct"></select><input id="itemQty" type="number" min="1" step="1" value="1" aria-label="数量"><button id="addItem">加入</button></div>
+<div id="cart"></div>
+<label>本次已收款 / Amount received (RM)<input id="invoicePaid" type="number" min="0" step="0.01" value="0"></label>
+<label>备注 / Notes<textarea id="invoiceNotes" rows="2" placeholder="例如：送货日期、付款方式"></textarea></label>
+<div class="totals"><span>总额 / Total</span><strong id="cartTotal">RM 0.00</strong></div>
+<button id="saveInvoice" class="primary full">保存单据 / Save</button>
+<p class="hint">提示：保存后可查看、分享 PDF 或打印。打印功能取决于手机已配对的打印机及 Android 打印服务。</p>
+</div>
+</section>
+<section id="records" class="page"><h2>单据记录 <small>Documents</small></h2><div id="recordList"></div></section>
+<section id="products" class="page">
+<h2>产品管理 <small>Products</small></h2>
+<div class="panel">
+<label>产品名称 / Name<input id="pName" placeholder="椰花露 500ml"></label>
+<label>产品编号 / SKU<input id="pSku" placeholder="AIRNIRA-500"></label>
+<label>售价 / Unit price (RM)<input id="pPrice" type="number" min="0" step="0.01" placeholder="例如 8.00"></label>
+<label>库存数量 / Stock<input id="pStock" type="number" min="0" step="1" value="0"></label>
+<button id="saveProduct" class="primary full">添加产品 / Add product</button>
+</div><div id="productList"></div>
+</section>
+<section id="customers" class="page">
+<h2>客户管理 <small>Customers</small></h2>
+<div class="panel">
+<label>客户名称 / Customer name<input id="cName" placeholder="客户 / 公司名称"></label>
+<label>电话 / Phone<input id="cPhone" inputmode="tel" placeholder="电话号码"></label>
+<label>地址 / Address<textarea id="cAddress" rows="2"></textarea></label>
+<button id="saveCustomer" class="primary full">添加客户 / Add customer</button>
+</div><div id="customerList"></div>
+</section>
+<section id="settings" class="page">
+<h2>设置 <small>Settings</small></h2>
+<div class="panel">
+<label>公司名称 / Business name<input id="bizName" value="椰酒哥Sam 椰花露"></label>
+<label>联系电话 / Phone<input id="bizPhone" value="0127961389"></label>
+<label>公司地址 / Address<textarea id="bizAddress" rows="2" placeholder="填写营业地址"></textarea></label>
+<label>货币 / Currency<select disabled><option>MYR - Malaysian Ringgit (RM)</option></select></label>
+<label>打印纸宽 / Paper width<select id="paperWidth"><option value="58">58mm</option><option value="80">80mm</option><option value="A4">A4</option></select></label>
+<button id="saveSettings" class="primary full">保存设置 / Save settings</button>
+<button id="exportData" class="full">备份资料 / Export backup</button>
+<label class="filebtn">恢复备份 / Import backup<input id="importData" type="file" accept="application/json"></label>
+<button id="clearData" class="danger full">清除本机全部资料</button>
+<p class="hint">第一版资料保存在当前手机浏览器。本版本尚未启用云端同步或账号登录；请定期导出备份。</p>
+</div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<div id="printArea"></div>
+<script src="app.js"></script>
+</body></html>

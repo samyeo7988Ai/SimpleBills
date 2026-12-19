@@ -23,6 +23,7 @@ class MainActivity : Activity() {
 
     private var bluetoothAdapter: BluetoothAdapter? = null
     private var selectedPrinter: BluetoothDevice? = null
+    private val REQUEST_BLUETOOTH_PERMISSION = 2001
     private lateinit var webView: WebView
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var backupJson: String? = null
@@ -67,6 +68,7 @@ class MainActivity : Activity() {
             }
         }
 
+        requestBluetoothPermission()
         setContentView(webView)
         val bluetoothManager =
     getSystemService(BLUETOOTH_SERVICE) as BluetoothManager
@@ -78,6 +80,26 @@ bluetoothAdapter = bluetoothManager.adapter
         )
     }
 
+    private fun hasBluetoothPermission(): Boolean {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) ==
+            PackageManager.PERMISSION_GRANTED
+    } else {
+        true
+    }
+}
+    
+    private fun requestBluetoothPermission() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        !hasBluetoothPermission()
+    ) {
+        requestPermissions(
+            arrayOf(Manifest.permission.BLUETOOTH_CONNECT),
+            REQUEST_BLUETOOTH_PERMISSION
+        )
+    }
+}
+    
     inner class AndroidBridge {
 
         @JavascriptInterface

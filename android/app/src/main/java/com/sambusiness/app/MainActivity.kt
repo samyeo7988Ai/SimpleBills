@@ -23,6 +23,7 @@ import android.widget.Toast
 class MainActivity : Activity() {
 
     private var bluetoothAdapter: BluetoothAdapter? = null
+    private var selectedPrinter: BluetoothDevice? = null
     private lateinit var webView: WebView
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var backupJson: String? = null

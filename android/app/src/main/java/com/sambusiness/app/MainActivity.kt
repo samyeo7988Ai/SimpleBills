@@ -3,13 +3,26 @@ package com.sambusiness.app
 
 import android.app.Activity
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.WebChromeClient
+import android.webkit.ValueCallback
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient.FileChooserParams
+import android.widget.Toast
 
 class MainActivity : Activity() {
 
     private lateinit var webView: WebView
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var backupJson: String? = null
+
+    companion object {
+        private const val REQUEST_IMPORT = 1001
+        private const val REQUEST_EXPORT = 1002
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -20,14 +33,93 @@ class MainActivity : Activity() {
         webView.settings.domStorageEnabled = true
         webView.settings.databaseEnabled = true
 
+        webView.addJavascriptInterface(
+            AndroidBridge(), "AndroidBridge"
+        )
+
         webView.webViewClient = WebViewClient()
-        webView.webChromeClient = WebChromeClient()
+
+        webView.webChromeClient = object : WebChromeClient() {
+
+            override fun onShowFileChooser(
+                view: WebView?,
+                callback: ValueCallback<Array<Uri>>?,
+                params: FileChooserParams?
+            ): Boolean {
+
+                fileCallback?.onReceiveValue(null)
+                fileCallback = callback
+
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                intent.addCategory(Intent.CATEGORY_OPENABLE)
+                intent.type = "application/json"
+
+                startActivityForResult(intent, REQUEST_IMPORT)
+                return true
+            }
+        }
 
         setContentView(webView)
 
         webView.loadUrl(
             "https://samyeo7988ai.github.io/SimpleBills/"
         )
+    }
+
+    inner class AndroidBridge {
+
+        @JavascriptInterface
+        fun saveBackup(json: String) {
+            runOnUiThread {
+                backupJson = json
+
+                val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+                intent.addCategory(Intent.CATEGORY_OPENABLE)
+                intent.type = "application/json"
+                intent.putExtra(
+                    Intent.EXTRA_TITLE,
+                    "SAM-BUSINESS-backup.json"
+                )
+
+                startActivityForResult(intent, REQUEST_EXPORT)
+            }
+        }
+    }
+
+    @Deprecated("Deprecated in Android")
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?
+    ) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == REQUEST_IMPORT) {
+            val result = if (
+                resultCode == RESULT_OK && data?.data != null
+            ) arrayOf(data.data!!) else null
+
+            fileCallback?.onReceiveValue(result)
+            fileCallback = null
+        }
+
+        if (requestCode == REQUEST_EXPORT) {
+            if (resultCode == RESULT_OK && data?.data != null) {
+                try {
+                    contentResolver.openOutputStream(data.data!!)?.use {
+                        it.write(backupJson?.toByteArray(Charsets.UTF_8))
+                    }
+                    Toast.makeText(
+                        this, "备份保存成功", Toast.LENGTH_LONG
+                    ).show()
+                } catch (e: Exception) {
+                    Toast.makeText(
+                        this, "备份保存失败", Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+            backupJson = null
+        }
     }
 
     @Deprecated("Deprecated in Android")

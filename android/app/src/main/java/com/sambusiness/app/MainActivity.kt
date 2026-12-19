@@ -99,8 +99,31 @@ bluetoothAdapter = bluetoothManager.adapter
         )
     }
 }
+
+    private fun getPairedPrinters(): String {
+    if (!hasBluetoothPermission()) {
+        return "BLUETOOTH_PERMISSION_REQUIRED"
+    }
+
+    val adapter = bluetoothAdapter
+        ?: return "BLUETOOTH_NOT_AVAILABLE"
+
+    if (!adapter.isEnabled) {
+        return "BLUETOOTH_OFF"
+    }
+
+    return adapter.bondedDevices
+        .joinToString("\n") { device ->
+            "${device.name} | ${device.address}"
+        }
+}
     
     inner class AndroidBridge {
+
+        @JavascriptInterface
+fun getPairedPrinters(): String {
+    return this@MainActivity.getPairedPrinters()
+}
 
         @JavascriptInterface
         fun saveBackup(json: String) {

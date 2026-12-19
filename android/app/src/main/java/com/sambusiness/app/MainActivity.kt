@@ -8,7 +8,6 @@ import android.bluetooth.BluetoothManager
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
-import androidx.core.app.ActivityCompat
 import android.os.Bundle
 import android.content.Intent
 import android.net.Uri

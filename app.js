@@ -34,7 +34,21 @@ function receiptHTML(d){let s=db.settings,w=s.paperWidth==="58"?"52mm":s.paperWi
 window.viewDoc=id=>{let d=db.docs.find(x=>x.id===id);if(!d)return;let w=window.open("","_blank");if(!w)return toast("浏览器阻止了弹出窗口，请允许弹出窗口");w.document.write(`<html><head><title>${esc(d.no)}</title><style>body{font-family:Arial,sans-serif;padding:15px} .receipt{max-width:420px;margin:auto}table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px dashed #aaa}.right{text-align:right}.center{text-align:center}.total{font-weight:bold;font-size:20px}</style></head><body>${receiptHTML(d)}<p style="text-align:center"><button onclick="window.print()">打印 / Save PDF</button></p></body></html>`);w.document.close()};
 window.printDoc=id=>{let d=db.docs.find(x=>x.id===id);if(!d)return;$("printArea").innerHTML=receiptHTML(d);window.print();$("printArea").innerHTML=""};
 $("saveSettings").onclick=()=>{db.settings={bizName:$("bizName").value.trim()||"椰酒哥Sam 椰花露",bizPhone:$("bizPhone").value.trim(),bizAddress:$("bizAddress").value.trim(),paperWidth:$("paperWidth").value};persist();toast("设置已保存")};
-$("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="SAM-BUSINESS-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(a.href)};
+$("exportData").onclick=()=>{
+    const json = JSON.stringify(db, null, 2);
+
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveBackup === "function") {
+        window.AndroidBridge.saveBackup(json);
+        return;
+    }
+
+    const blob = new Blob([json], {type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "SAM-BUSINESS-backup-" + new Date().toISOString().slice(0,10) + ".json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
 $("importData").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.products)||!Array.isArray(x.customers)||!Array.isArray(x.docs))throw Error();db=x;persist();toast("备份恢复成功")}catch(err){toast("备份文件无效")}};
 $("clearData").onclick=()=>{if(confirm("此操作会删除本机所有客户、产品和单据，且无法撤销。确定继续？")){db=structuredClone(blank);cart=[];persist();renderCart();toast("本机资料已清除")}};
 $("langBtn").onclick=()=>toast("第一版界面采用中文 + English 字段标注");

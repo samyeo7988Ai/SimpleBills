@@ -68,6 +68,10 @@ class MainActivity : Activity() {
         }
 
         setContentView(webView)
+        val bluetoothManager =
+    getSystemService(BLUETOOTH_SERVICE) as BluetoothManager
+
+bluetoothAdapter = bluetoothManager.adapter
 
         webView.loadUrl(
             "https://samyeo7988ai.github.io/SimpleBills/"

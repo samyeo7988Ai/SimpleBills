@@ -121,6 +121,33 @@ bluetoothAdapter = bluetoothManager.adapter
     }
 
     @Deprecated("Deprecated in Android")
+    override fun onRequestPermissionsResult(
+    requestCode: Int,
+    permissions: Array<out String>,
+    grantResults: IntArray
+) {
+    super.onRequestPermissionsResult(
+        requestCode, permissions, grantResults
+    )
+
+    if (requestCode == REQUEST_BLUETOOTH_PERMISSION) {
+        if (grantResults.isNotEmpty() &&
+            grantResults[0] == PackageManager.PERMISSION_GRANTED
+        ) {
+            Toast.makeText(
+                this,
+                "蓝牙权限已允许",
+                Toast.LENGTH_SHORT
+            ).show()
+        } else {
+            Toast.makeText(
+                this,
+                "需要允许蓝牙权限",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+}
     override fun onActivityResult(
         requestCode: Int,
         resultCode: Int,

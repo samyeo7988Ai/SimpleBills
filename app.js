@@ -1,16 +1,16 @@
 const KEY="sam_business_v1";
 const $=id=>document.getElementById(id);
 const blank={products:[],customers:[],docs:[],expenses:[],settings:{bizName:"椰酒哥Sam 椰花露",bizPhone:"0127961389",bizAddress:"",paperWidth:"58"}};
-let db=load(),cart=[];
+let db=load(),cart=[],profitUnlocked=false;
 function load(){try{let x={...structuredClone(blank),...JSON.parse(localStorage.getItem(KEY)||"{}")};x.expenses=Array.isArray(x.expenses)?x.expenses:[];x.products=x.products.map(p=>({...p,costPrice:Number(p.costPrice||0)}));return x}catch(e){return structuredClone(blank)}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));render(); }
 function money(n){return "RM "+Number(n||0).toFixed(2)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2400)}
-function tab(name){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===name));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));}
+function tab(name){if(name!=="settings"){profitUnlocked=false;renderPinUI()}document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===name));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));if(name==="settings")renderPinUI()}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>tab(b.dataset.go));
-function render(){renderOptions();renderProducts();renderCustomers();renderRecords();renderHome();renderExpenses();$("bizName").value=db.settings.bizName;$("bizPhone").value=db.settings.bizPhone;$("bizAddress").value=db.settings.bizAddress;$("paperWidth").value=db.settings.paperWidth;}
+function render(){renderOptions();renderProducts();renderCustomers();renderRecords();renderHome();renderExpenses();renderPinUI();$("bizName").value=db.settings.bizName;$("bizPhone").value=db.settings.bizPhone;$("bizAddress").value=db.settings.bizAddress;$("paperWidth").value=db.settings.paperWidth;}
 function renderOptions(){
  $("invoiceCustomer").innerHTML='<option value="">散客 / Walk-in</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
  $("itemProduct").innerHTML=db.products.map(p=>`<option value="${p.id}">${esc(p.name)} · ${money(p.price)}</option>`).join("");
@@ -18,7 +18,7 @@ function renderOptions(){
 function renderProducts(){$("productList").innerHTML=db.products.map(p=>`<div class="entry"><div><strong>${esc(p.name)}</strong><small>${esc(p.sku)} · 库存 ${p.stock}</small><br>${money(p.price)}</div><div class="actions"><button onclick="editStock('${p.id}')">库存</button><button onclick="delProduct('${p.id}')">删除</button></div></div>`).join("")||'<p class="hint">还没有产品。</p>'}
 function renderCustomers(){$("customerList").innerHTML=db.customers.map(c=>`<div class="entry"><div><strong>${esc(c.name)}</strong><small>${esc(c.phone)}<br>${esc(c.address)}</small></div><button onclick="delCustomer('${c.id}')">删除</button></div>`).join("")||'<p class="hint">还没有客户。</p>'}
 function renderRecords(){$("recordList").innerHTML=[...db.docs].reverse().map(d=>`<div class="entry"><div><strong>${esc(d.no)} · ${esc(d.type)}</strong><small>${esc(d.date)} · ${esc(d.customerName||"散客")}<br>${money(d.total)} · ${esc(d.status)}</small></div><div class="actions"><button onclick="viewDoc('${d.id}')">查看</button><button onclick="printDoc('${d.id}')">打印/PDF</button><button onclick="deleteDoc('${d.id}')">删除</button></div></div>`).join("")||'<p class="hint">暂无单据。</p>'}
-function renderHome(){let now=new Date(),month=now.toISOString().slice(0,7),docs=db.docs.filter(d=>d.type!=="Quotation");let sales=docs.filter(d=>d.date.startsWith(month)).reduce((s,d)=>s+d.total,0);let due=docs.reduce((s,d)=>s+Math.max(0,d.total-(d.paid||0)),0);let cost=docs.reduce((s,d)=>s+(d.items||[]).reduce((a,x)=>a+(Number(x.costPrice||0)*x.qty),0),0);let expenses=db.expenses.reduce((s,e)=>s+Number(e.amount||0),0);$("salesTotal").textContent=money(sales);$("dueTotal").textContent=money(due);$("docCount").textContent=db.docs.length;$("customerCount").textContent=db.customers.length;$("profitTotal").textContent=money(docs.reduce((s,d)=>s+d.total,0)-cost-expenses);$("expenseTotal").textContent=money(expenses);$("recent").innerHTML=[...db.docs].slice(-5).reverse().map(d=>`<div class="lineitem"><span>${esc(d.no)}<br><small>${esc(d.customerName||"散客")}</small></span><b>${money(d.total)}</b></div>`).join("")||'<p class="hint">还没有交易记录。</p>'}
+function renderHome(){let now=new Date(),month=now.toISOString().slice(0,7),docs=db.docs.filter(d=>d.type!=="Quotation");let sales=docs.filter(d=>d.date.startsWith(month)).reduce((s,d)=>s+d.total,0);let due=docs.reduce((s,d)=>s+Math.max(0,d.total-(d.paid||0)),0);$("salesTotal").textContent=money(sales);$("dueTotal").textContent=money(due);$("docCount").textContent=db.docs.length;$("customerCount").textContent=db.customers.length;$("recent").innerHTML=[...db.docs].slice(-5).reverse().map(d=>`<div class="lineitem"><span>${esc(d.no)}<br><small>${esc(d.customerName||"散客")}</small></span><b>${money(d.total)}</b></div>`).join("")||'<p class="hint">还没有交易记录。</p>'}
 $("saveProduct").onclick=()=>{let name=$("pName").value.trim(),price=Number($("pPrice").value),stock=Number($("pStock").value);if(!name||!Number.isFinite(price)||price<0||stock<0)return toast("请填写正确的产品名称、售价和库存");db.products.push({id:crypto.randomUUID(),name,sku:$("pSku").value.trim(),price,costPrice:Number($("pCost").value||0),stock});$("pCost").value="";["pName","pSku","pPrice"].forEach(id=>$(id).value="");$("pStock").value=0;persist();toast("产品已添加")};
 window.delProduct=id=>{if(confirm("确定删除这个产品？")){db.products=db.products.filter(p=>p.id!==id);persist()}};
 window.editStock=id=>{let p=db.products.find(x=>x.id===id),v=prompt("输入新的库存数量",p.stock);if(v!==null&&Number(v)>=0&&Number.isInteger(Number(v))){p.stock=Number(v);persist()}};
@@ -49,5 +49,49 @@ $("saveInvoice").onclick=()=>{if(!cart.length)return toast("请先加入至少�
 // Add a safe payment collection action to each existing document row.
 const oldRenderRecords=renderRecords;
 renderRecords=function(){oldRenderRecords();document.querySelectorAll('#recordList .entry').forEach((el,i)=>{const d=[...db.docs].reverse()[i];if(!d||d.type==="Quotation")return;const b=document.createElement('button');b.textContent="收款";b.onclick=()=>{let remain=Math.max(0,d.total-(d.paid||0));if(!remain)return toast("此单据已结清");let v=prompt(`尚欠 ${money(remain)}。输入本次收款金额：`,remain.toFixed(2));if(v===null)return;let n=Number(v);if(!Number.isFinite(n)||n<=0||n>remain)return toast("收款金额无效");d.paid=Number(d.paid||0)+n;d.status=d.paid>=d.total?"已付款":"部分付款";persist();toast("收款记录已更新")};const actions=el.querySelector('.actions');if(actions)actions.insertBefore(b,actions.firstChild);});};
+
+
+// SAM BUSINESS V2.1: PIN-protected profit report. The existing data key stays unchanged.
+async function pinDigest(pin,salt){
+ if(!window.crypto?.subtle)throw new Error("此浏览器不支持安全PIN验证，请使用HTTPS版Chrome");
+ const bytes=new TextEncoder().encode(salt+":"+pin);
+ const hash=await crypto.subtle.digest("SHA-256",bytes);
+ return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+function renderPinUI(){
+ const first=$("pinFirstSetup"),unlock=$("pinUnlock"),report=$("profitReport");
+ if(!first||!unlock||!report)return;
+ const hasPin=!!db.settings.profitPinHash;
+ first.hidden=hasPin;unlock.hidden=!hasPin||profitUnlocked;report.hidden=!hasPin||!profitUnlocked;
+ if(profitUnlocked)renderProfitReport();
+}
+function renderProfitReport(){
+ const docs=db.docs.filter(d=>d.type!=="Quotation");
+ const revenue=docs.reduce((s,d)=>s+Number(d.total||0),0);
+ const cost=docs.reduce((s,d)=>s+(d.items||[]).reduce((a,x)=>a+Number(x.costPrice||0)*Number(x.qty||0),0),0);
+ const expenses=db.expenses.reduce((s,e)=>s+Number(e.amount||0),0);
+ const gross=revenue-cost,net=gross-expenses;
+ $("reportGross").textContent=money(gross);
+ $("reportExpenses").textContent=money(expenses);
+ $("reportNet").textContent=money(net);
+}
+function validPin(v){return /^\d{6}$/.test(v)}
+$("savePinSetup").onclick=async()=>{
+ const a=$("pinNew1").value,b=$("pinNew2").value;
+ if(!validPin(a)||!validPin(b))return toast("PIN必须是6位数字");
+ if(a!==b)return toast("两次输入的PIN不一致");
+ try{const salt=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,"0")).join("");db.settings.profitPinSalt=salt;db.settings.profitPinHash=await pinDigest(a,salt);profitUnlocked=true;$("pinNew1").value=$("pinNew2").value="";persist();toast("PIN设置成功，利润报表已解锁")}catch(e){toast(e.message||"PIN设置失败")}
+};
+$("unlockProfit").onclick=async()=>{
+ const pin=$("pinEntry").value;if(!validPin(pin))return toast("请输入6位数字PIN");
+ try{const digest=await pinDigest(pin,db.settings.profitPinSalt||"");if(digest!==db.settings.profitPinHash)return toast("PIN错误，请重试");profitUnlocked=true;$("pinEntry").value="";renderPinUI();toast("验证成功") }catch(e){toast(e.message||"验证失败")}
+};
+$("lockProfit").onclick=()=>{profitUnlocked=false;$("pinChangeArea").hidden=true;renderPinUI();toast("利润报表已锁定")};
+$("showPinChange").onclick=()=>{$("pinChangeArea").hidden=!$("pinChangeArea").hidden};
+$("savePinChange").onclick=async()=>{
+ const current=$("pinCurrent").value,a=$("pinChange1").value,b=$("pinChange2").value;
+ if(!validPin(current)||!validPin(a)||!validPin(b))return toast("所有PIN都必须是6位数字");
+ try{const old=await pinDigest(current,db.settings.profitPinSalt||"");if(old!==db.settings.profitPinHash)return toast("当前PIN不正确");if(a!==b)return toast("两次输入的新PIN不一致");const salt=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,"0")).join("");db.settings.profitPinSalt=salt;db.settings.profitPinHash=await pinDigest(a,salt);$("pinCurrent").value=$("pinChange1").value=$("pinChange2").value="";persist();$("pinChangeArea").hidden=true;toast("PIN已修改成功")}catch(e){toast(e.message||"修改PIN失败")}
+};
 
 render();renderCart();

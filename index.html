@@ -14,7 +14,7 @@
 <main>
 <section id="home" class="page active">
 <h2>经营概览 <small>Dashboard</small></h2>
-<div class="stats"><article><small>本月销售 / Sales</small><strong id="salesTotal">RM 0.00</strong></article><article><small>未收款 / Outstanding</small><strong id="dueTotal">RM 0.00</strong></article><article><small>单据数量 / Documents</small><strong id="docCount">0</strong></article><article><small>客户数量 / Customers</small><strong id="customerCount">0</strong></article><article><small>毛利估算 / Gross profit</small><strong id="profitTotal">RM 0.00</strong></article><article><small>营业支出 / Expenses</small><strong id="expenseTotal">RM 0.00</strong></article></div>
+<div class="stats"><article><small>本月销售 / Sales</small><strong id="salesTotal">RM 0.00</strong></article><article><small>未收款 / Outstanding</small><strong id="dueTotal">RM 0.00</strong></article><article><small>单据数量 / Documents</small><strong id="docCount">0</strong></article><article><small>客户数量 / Customers</small><strong id="customerCount">0</strong></article></div>
 <div class="panel"><h3>快捷操作</h3><button class="primary" data-go="invoice">＋ 新建销售单 / New invoice</button><button data-go="products">管理产品</button><button data-go="customers">管理客户</button></div>
 <div class="panel"><h3>最近单据 / Recent documents</h3><div id="recent"></div></div>
 </section>
@@ -76,7 +76,38 @@
 <button id="exportData" class="full">备份资料 / Export backup</button>
 <label class="filebtn">恢复备份 / Import backup<input id="importData" type="file" accept="application/json"></label>
 <button id="clearData" class="danger full">清除本机全部资料</button>
-<p class="hint">V2.0：支持成本价、销售库存自动扣减、支出记录及利润估算。资料仍保存在当前手机浏览器。本版本尚未启用云端同步或账号登录；请定期导出备份。</p>
+<p class="hint">V2.1：在保留原有资料的基础上，新增6位数字PIN保护的利润报表。资料仍保存在当前手机浏览器；请定期导出备份。</p>
+</div>
+<div class="panel" id="profitPanel">
+<h3>利润报表 / Profit Report 🔒</h3>
+<p class="hint">毛利、营业支出及净利润只会在通过PIN验证后显示。</p>
+<div id="pinFirstSetup">
+<p><strong>首次使用：设置6位数字PIN</strong></p>
+<label>设置 PIN / New PIN<input id="pinNew1" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="new-password" placeholder="输入6位数字"></label>
+<label>确认 PIN / Confirm PIN<input id="pinNew2" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="new-password" placeholder="再次输入6位数字"></label>
+<button id="savePinSetup" class="primary full">设置密码 / Set PIN</button>
+</div>
+<div id="pinUnlock" hidden>
+<label>输入6位 PIN / Enter PIN<input id="pinEntry" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="current-password" placeholder="输入6位数字"></label>
+<button id="unlockProfit" class="primary full">解锁利润报表 / Unlock</button>
+</div>
+<div id="profitReport" hidden>
+<div class="stats profit-stats">
+<article><small>毛利 / Gross Profit</small><strong id="reportGross">RM 0.00</strong></article>
+<article><small>营业支出 / Expenses</small><strong id="reportExpenses">RM 0.00</strong></article>
+<article><small>净利润 / Net Profit</small><strong id="reportNet">RM 0.00</strong></article>
+</div>
+<p class="hint">计算：毛利 = 销售收入 − 商品成本；净利润 = 毛利 − 营业支出。报价单不计入销售。</p>
+<button id="showPinChange">修改 PIN / Change PIN</button>
+<button id="lockProfit">锁定报表 / Lock report</button>
+<div id="pinChangeArea" hidden>
+<label>当前 PIN / Current PIN<input id="pinCurrent" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label>
+<label>新 PIN / New PIN<input id="pinChange1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
+<label>确认新 PIN / Confirm new PIN<input id="pinChange2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
+<button id="savePinChange" class="primary full">保存新 PIN / Save new PIN</button>
+</div>
+</div>
+</div>
 </div>
 </section>
 </main>

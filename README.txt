@@ -1,7 +1,13 @@
-SAM BUSINESS V1.0
+SAM BUSINESS V2.0
 
-第一版功能：产品、客户、销售单/报价单/收据、销售记录、库存手动调整、打印版式、PDF（Android打印对话框）、本机JSON备份与恢复、离线PWA。
+Android-first PWA for 椰酒哥Sam 椰花露. MYR (RM), Chinese + English labels.
 
-重要限制：数据仅保存在当前浏览器设备。清除浏览器数据/换手机可能丢失，请定期导出备份。没有云端同步、Google登录、税务/e-Invoice对接，也不保证直接连接所有蓝牙热敏打印机。浏览器打印需要Android系统/厂商打印服务支持；部分蓝牙打印机需要配套打印App或原生Android桥接。
+Upgrade notes:
+- Keeps the existing localStorage key sam_business_v1 so V1.0 data remains visible on the same browser/device.
+- Existing backup JSON can be restored through Settings > Import backup.
+- Adds product cost price, stock deduction on newly saved non-quotation sales, expense records, gross-profit estimate, and partial payment collection.
+- Stock is deducted only for new sales after V2.0 is installed; historical documents are not retroactively adjusted.
+- Data remains local to this browser. Export backups regularly.
+- Printing uses Android print services; direct Bluetooth ESC/POS support is not guaranteed by a browser PWA.
 
-部署：把所有文件上传到GitHub仓库根目录，Settings > Pages > Deploy from a branch > main / root。打开生成的网址，在Chrome菜单中选择“安装应用”或“添加到主屏幕”。
+Deploy all 7 files to the GitHub Pages repository root. After deployment, close/reopen the site or refresh twice to update the service worker.

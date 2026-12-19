@@ -9,12 +9,12 @@
 <body>
 <header><div><div class="brand">SAM BUSINESS</div><small>椰酒哥Sam · 椰花露</small></div><button id="langBtn" class="ghost">中文 / EN</button></header>
 <nav id="tabs">
-<button data-tab="home" class="active">首页</button><button data-tab="invoice">开单</button><button data-tab="records">单据</button><button data-tab="products">产品</button><button data-tab="customers">客户</button><button data-tab="settings">设置</button>
+<button data-tab="home" class="active">首页</button><button data-tab="invoice">开单</button><button data-tab="records">单据</button><button data-tab="products">产品</button><button data-tab="customers">客户</button><button data-tab="expenses">支出</button><button data-tab="settings">设置</button>
 </nav>
 <main>
 <section id="home" class="page active">
 <h2>经营概览 <small>Dashboard</small></h2>
-<div class="stats"><article><small>本月销售 / Sales</small><strong id="salesTotal">RM 0.00</strong></article><article><small>未收款 / Outstanding</small><strong id="dueTotal">RM 0.00</strong></article><article><small>单据数量 / Documents</small><strong id="docCount">0</strong></article><article><small>客户数量 / Customers</small><strong id="customerCount">0</strong></article></div>
+<div class="stats"><article><small>本月销售 / Sales</small><strong id="salesTotal">RM 0.00</strong></article><article><small>未收款 / Outstanding</small><strong id="dueTotal">RM 0.00</strong></article><article><small>单据数量 / Documents</small><strong id="docCount">0</strong></article><article><small>客户数量 / Customers</small><strong id="customerCount">0</strong></article><article><small>毛利估算 / Gross profit</small><strong id="profitTotal">RM 0.00</strong></article><article><small>营业支出 / Expenses</small><strong id="expenseTotal">RM 0.00</strong></article></div>
 <div class="panel"><h3>快捷操作</h3><button class="primary" data-go="invoice">＋ 新建销售单 / New invoice</button><button data-go="products">管理产品</button><button data-go="customers">管理客户</button></div>
 <div class="panel"><h3>最近单据 / Recent documents</h3><div id="recent"></div></div>
 </section>
@@ -40,6 +40,7 @@
 <div class="panel">
 <label>产品名称 / Name<input id="pName" placeholder="椰花露 500ml"></label>
 <label>产品编号 / SKU<input id="pSku" placeholder="AIRNIRA-500"></label>
+<label>成本价 / Cost price (RM)<input id="pCost" type="number" min="0" step="0.01" placeholder="例如 4.00"></label>
 <label>售价 / Unit price (RM)<input id="pPrice" type="number" min="0" step="0.01" placeholder="例如 8.00"></label>
 <label>库存数量 / Stock<input id="pStock" type="number" min="0" step="1" value="0"></label>
 <button id="saveProduct" class="primary full">添加产品 / Add product</button>
@@ -54,6 +55,15 @@
 <button id="saveCustomer" class="primary full">添加客户 / Add customer</button>
 </div><div id="customerList"></div>
 </section>
+<section id="expenses" class="page">
+<h2>营业支出 <small>Expenses</small></h2>
+<div class="panel">
+<label>支出项目 / Description<input id="eName" placeholder="例如：运输费、包装费"></label>
+<label>金额 / Amount (RM)<input id="eAmount" type="number" min="0.01" step="0.01" placeholder="0.00"></label>
+<label>日期 / Date<input id="eDate" type="date"></label>
+<button id="saveExpense" class="primary full">记录支出 / Add expense</button>
+</div><div id="expenseList"></div>
+</section>
 <section id="settings" class="page">
 <h2>设置 <small>Settings</small></h2>
 <div class="panel">
@@ -66,7 +76,7 @@
 <button id="exportData" class="full">备份资料 / Export backup</button>
 <label class="filebtn">恢复备份 / Import backup<input id="importData" type="file" accept="application/json"></label>
 <button id="clearData" class="danger full">清除本机全部资料</button>
-<p class="hint">第一版资料保存在当前手机浏览器。本版本尚未启用云端同步或账号登录；请定期导出备份。</p>
+<p class="hint">V2.0：支持成本价、销售库存自动扣减、支出记录及利润估算。资料仍保存在当前手机浏览器。本版本尚未启用云端同步或账号登录；请定期导出备份。</p>
 </div>
 </section>
 </main>

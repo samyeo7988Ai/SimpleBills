@@ -2,6 +2,9 @@
 package com.sambusiness.app
 
 import android.app.Activity
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothManager
 import android.os.Bundle
 import android.content.Intent
 import android.net.Uri

@@ -28,7 +28,7 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-
+        
       - name: Build APK
         run: gradle -p android assembleDebug
 

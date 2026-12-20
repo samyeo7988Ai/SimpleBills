@@ -75,7 +75,18 @@
 <button id="saveSettings" class="primary full">保存设置 / Save settings</button>
 <button id="exportData" class="full">备份资料 / Export backup</button>
 <label class="filebtn">恢复备份 / Import backup<input id="importData" type="file" accept="application/json"></label>
-<button id="clearData" class="danger full">清除本机全部资料</button>
+<button id="clearData" class="danger full" disabled>清除本机全部资料（需要6位密码）</button>
+
+<div class="panel">
+<h3>清除资料密码 / Clear Data PIN</h3>
+<label>设置6位密码
+<input id="clearPin1" type="password" inputmode="numeric" maxlength="6" placeholder="输入6位数字">
+</label>
+<label>确认6位密码
+<input id="clearPin2" type="password" inputmode="numeric" maxlength="6" placeholder="再次输入6位数字">
+</label>
+<button id="saveClearPin" class="primary full">设置清除密码</button>
+</div>
 <p class="hint">V2.3：新增 Android 蓝牙打印功能开发版。原有资料仍保存在当前手机；请定期导出备份。</p>
 </div>
 <div class="panel" id="profitPanel">

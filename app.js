@@ -32,6 +32,7 @@ $("saveInvoice").onclick=()=>{if(!cart.length)return toast("请先加入至少�
 window.deleteDoc=id=>{if(confirm("确定删除此单据？")){db.docs=db.docs.filter(d=>d.id!==id);persist()}};
 function receiptHTML(d){let s=db.settings,w=s.paperWidth==="58"?"52mm":s.paperWidth==="80"?"72mm":"190mm";return `<div class="receipt" style="--paper-width:${w}"><h2>${esc(s.bizName)}</h2><div class="center">${esc(s.bizPhone)}<br>${esc(s.bizAddress)}<hr><b>${esc(d.type)}</b><br>${esc(d.no)}<br>${esc(d.date)}<br>客户：${esc(d.customerName)}</div><hr><table>${d.items.map(x=>`<tr><td>${esc(x.name)} × ${x.qty}<br>${money(x.price)} / 件</td><td class="right">${money(x.qty*x.price)}</td></tr>`).join("")}</table><p class="right total">合计：${money(d.total)}</p><p>备注：${esc(d.notes||"-")}</p><hr><div class="center">谢谢惠顾！ Thank you</div></div>`}
 window.viewDoc=id=>{
+toast("查看按钮已启动");
 let d=db.docs.find(x=>x.id===id);
 if(!d)return;
 

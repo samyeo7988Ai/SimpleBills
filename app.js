@@ -76,7 +76,6 @@ $("exportData").onclick=()=>{
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 $("importData").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.products)||!Array.isArray(x.customers)||!Array.isArray(x.docs))throw Error();db=x;persist();toast("备份恢复成功")}catch(err){toast("备份文件无效")}};
-$("clearData").onclick=()=>{if(confirm("此操作会删除本机所有客户、产品和单据，且无法撤销。确定继续？")){db=structuredClone(blank);cart=[];persist();renderCart();toast("本机资料已清除")}};
 $("langBtn").onclick=()=>toast("第一版界面采用中文 + English 字段标注");
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 

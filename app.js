@@ -31,7 +31,21 @@ $("invoiceDate").value=new Date().toISOString().slice(0,10);
 $("saveInvoice").onclick=()=>{if(!cart.length)return toast("请先加入至少一个商品");let cust=db.customers.find(c=>c.id===$("invoiceCustomer").value),type=$("docType").value,total=cart.reduce((s,x)=>s+x.qty*x.price,0),paid=Number($("invoicePaid").value||0);if(!Number.isFinite(paid)||paid<0||paid>total)return toast("已收款金额必须介于 RM 0 和总额之间");let d={id:crypto.randomUUID(),no:"SAM-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+String(db.docs.length+1).padStart(3,"0"),type,date:$("invoiceDate").value,customerId:cust?.id||"",customerName:cust?.name||"散客",items:cart.map(x=>({...x})),total,paid,status:paid>=total?"已付款":paid>0?"部分付款":"未付款",notes:$("invoiceNotes").value};db.docs.push(d);cart=[];$("invoiceNotes").value="";$("invoicePaid").value="0";renderCart();persist();tab("records");toast("单据保存成功")};
 window.deleteDoc=id=>{if(confirm("确定删除此单据？")){db.docs=db.docs.filter(d=>d.id!==id);persist()}};
 function receiptHTML(d){let s=db.settings,w=s.paperWidth==="58"?"52mm":s.paperWidth==="80"?"72mm":"190mm";return `<div class="receipt" style="--paper-width:${w}"><h2>${esc(s.bizName)}</h2><div class="center">${esc(s.bizPhone)}<br>${esc(s.bizAddress)}<hr><b>${esc(d.type)}</b><br>${esc(d.no)}<br>${esc(d.date)}<br>客户：${esc(d.customerName)}</div><hr><table>${d.items.map(x=>`<tr><td>${esc(x.name)} × ${x.qty}<br>${money(x.price)} / 件</td><td class="right">${money(x.qty*x.price)}</td></tr>`).join("")}</table><p class="right total">合计：${money(d.total)}</p><p>备注：${esc(d.notes||"-")}</p><hr><div class="center">谢谢惠顾！ Thank you</div></div>`}
-window.viewDoc=id=>{let d=db.docs.find(x=>x.id===id);if(!d)return;let w=window.open("","_blank");if(!w)return toast("浏览器阻止了弹出窗口，请允许弹出窗口");w.document.write(`<html><head><title>${esc(d.no)}</title><style>body{font-family:Arial,sans-serif;padding:15px} .receipt{max-width:420px;margin:auto}table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px dashed #aaa}.right{text-align:right}.center{text-align:center}.total{font-weight:bold;font-size:20px}</style></head><body>${receiptHTML(d)}<p style="text-align:center"><button onclick="window.print()">打印 / Save PDF</button></p></body></html>`);w.document.close()};
+window.viewDoc=id=>{
+let d=db.docs.find(x=>x.id===id);
+if(!d)return;
+
+let area=$("printArea");
+area.innerHTML=`
+<div style="background:white;color:black;padding:15px;max-width:420px;margin:auto">
+${receiptHTML(d)}
+<div style="text-align:center;margin-top:15px">
+<button onclick="window.printDoc('${d.id}')">打印 / PDF</button>
+<button onclick="document.getElementById('printArea').innerHTML=''">关闭单据</button>
+</div>
+</div>`;
+area.scrollIntoView({behavior:"smooth"});
+};
 window.printDoc=id=>{let d=db.docs.find(x=>x.id===id);if(!d)return;$("printArea").innerHTML=receiptHTML(d);window.print();$("printArea").innerHTML=""};
 $("saveSettings").onclick=()=>{db.settings={bizName:$("bizName").value.trim()||"椰酒哥Sam 椰花露",bizPhone:$("bizPhone").value.trim(),bizAddress:$("bizAddress").value.trim(),paperWidth:$("paperWidth").value};persist();toast("设置已保存")};
 $("exportData").onclick=()=>{

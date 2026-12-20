@@ -48,7 +48,17 @@ ${receiptHTML(d)}
 toast("单据内容已写入");
 area.scrollIntoView({behavior:"smooth"});
 };
-window.printDoc=id=>{let d=db.docs.find(x=>x.id===id);if(!d)return;$("printArea").innerHTML=receiptHTML(d);window.print();$("printArea").innerHTML=""};
+window.printDoc=id=>{
+let d=db.docs.find(x=>x.id===id);
+if(!d)return;
+$("printArea").innerHTML=receiptHTML(d);
+
+if(window.AndroidBridge && window.AndroidBridge.printPage){
+    window.AndroidBridge.printPage();
+}else{
+    window.print();
+}
+};
 $("saveSettings").onclick=()=>{db.settings={bizName:$("bizName").value.trim()||"椰酒哥Sam 椰花露",bizPhone:$("bizPhone").value.trim(),bizAddress:$("bizAddress").value.trim(),paperWidth:$("paperWidth").value};persist();toast("设置已保存")};
 $("exportData").onclick=()=>{
     const json = JSON.stringify(db, null, 2);

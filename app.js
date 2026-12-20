@@ -45,6 +45,7 @@ ${receiptHTML(d)}
 <button onclick="document.getElementById('printArea').innerHTML=''">关闭单据</button>
 </div>
 </div>`;
+toast("单据内容已写入");
 area.scrollIntoView({behavior:"smooth"});
 };
 window.printDoc=id=>{let d=db.docs.find(x=>x.id===id);if(!d)return;$("printArea").innerHTML=receiptHTML(d);window.print();$("printArea").innerHTML=""};

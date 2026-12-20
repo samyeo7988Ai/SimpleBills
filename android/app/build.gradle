@@ -9,7 +9,7 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.sambusiness.app.v24'
+        applicationId 'com.sambusiness.app.v25'
         minSdk 23
         targetSdk 35
         versionCode 1

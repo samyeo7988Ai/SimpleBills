@@ -115,6 +115,71 @@ function renderProfitReport(){
  $("reportNet").textContent=money(net);
 }
 function validPin(v){return /^\d{6}$/.test(v)}
+function renderClearPinUI(){
+ const setup=$("clearPinSetup");
+ const unlock=$("clearPinUnlock");
+ const clearBtn=$("clearData");
+ if(!setup||!unlock||!clearBtn)return;
+ const hasPin=!!db.settings.clearPinHash;
+ setup.hidden=hasPin;
+ unlock.hidden=!hasPin;
+ clearBtn.disabled=!hasPin;
+ $("clearPinFinalConfirm").hidden=true;
+}
+
+$("clearData").onclick=()=>{
+ $("clearPinUnlock").hidden=false;
+ $("clearPinFinalConfirm").hidden=true;
+ $("clearPinEntry").value="";
+};
+
+$("saveClearPin").onclick=async()=>{
+ const a=$("clearPin1").value;
+ const b=$("clearPin2").value;
+ if(!validPin(a)||!validPin(b))return toast("密码必须是6位数字");
+ if(a!==b)return toast("两次输入的密码不一致");
+ try{
+  const salt=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,"0")).join("");
+  db.settings.clearPinSalt=salt;
+  db.settings.clearPinHash=await pinDigest(a,salt);
+  $("clearPin1").value="";
+  $("clearPin2").value="";
+  persist();
+  renderClearPinUI();
+  toast("清除资料密码设置成功");
+ }catch(e){toast(e.message||"设置密码失败")}
+};
+
+$("verifyClearPin").onclick=async()=>{
+ const pin=$("clearPinEntry").value;
+ if(!validPin(pin))return toast("请输入6位数字密码");
+ try{
+  const digest=await pinDigest(pin,db.settings.clearPinSalt||"");
+  if(digest!==db.settings.clearPinHash)return toast("密码错误，请重试");
+  $("clearPinEntry").value="";
+  $("clearPinUnlock").hidden=true;
+  $("clearPinFinalConfirm").hidden=false;
+  toast("密码正确，请再次确认");
+ }catch(e){toast(e.message||"验证失败")}
+};
+
+$("cancelClearData").onclick=()=>{
+ $("clearPinFinalConfirm").hidden=true;
+ $("clearPinUnlock").hidden=true;
+ $("clearPinEntry").value="";
+};
+
+$("confirmClearData").onclick=()=>{
+ db.products=[];
+ db.customers=[];
+ db.docs=[];
+ db.expenses=[];
+ cart=[];
+ persist();
+ renderCart();
+ $("clearPinFinalConfirm").hidden=true;
+ toast("本机业务资料已清除，公司设置及密码已保留");
+};
 $("savePinSetup").onclick=async()=>{
  const a=$("pinNew1").value,b=$("pinNew2").value;
  if(!validPin(a)||!validPin(b))return toast("PIN必须是6位数字");
@@ -133,4 +198,5 @@ $("savePinChange").onclick=async()=>{
  try{const old=await pinDigest(current,db.settings.profitPinSalt||"");if(old!==db.settings.profitPinHash)return toast("当前PIN不正确");if(a!==b)return toast("两次输入的新PIN不一致");const salt=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x=>x.toString(16).padStart(2,"0")).join("");db.settings.profitPinSalt=salt;db.settings.profitPinHash=await pinDigest(a,salt);$("pinCurrent").value=$("pinChange1").value=$("pinChange2").value="";persist();$("pinChangeArea").hidden=true;toast("PIN已修改成功")}catch(e){toast(e.message||"修改PIN失败")}
 };
 
+renderClearPinUI();
 render();renderCart();

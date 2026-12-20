@@ -78,7 +78,33 @@
 <button id="clearData" class="danger full" disabled>清除本机全部资料（需要6位密码）</button>
 
 <div class="panel">
+<div class="panel">
 <h3>清除资料密码 / Clear Data PIN</h3>
+
+<div id="clearPinSetup">
+<label>设置6位密码
+<input id="clearPin1" type="password" inputmode="numeric" maxlength="6" placeholder="输入6位数字">
+</label>
+<label>确认6位密码
+<input id="clearPin2" type="password" inputmode="numeric" maxlength="6" placeholder="再次输入6位数字">
+</label>
+<button id="saveClearPin" class="primary full">设置清除密码</button>
+</div>
+
+<div id="clearPinUnlock" hidden>
+<label>输入清除资料密码
+<input id="clearPinEntry" type="password" inputmode="numeric" maxlength="6" placeholder="输入6位数字">
+</label>
+<button id="verifyClearPin" class="primary full">验证密码</button>
+</div>
+
+<div id="clearPinFinalConfirm" hidden>
+<p>⚠️ 即将清除产品、客户、库存、单据和支出。</p>
+<p>公司资料、打印设置及利润报表密码会保留。</p>
+<button id="confirmClearData" class="danger full">确认清除全部资料</button>
+<button id="cancelClearData" class="full">取消</button>
+</div>
+</div>
 <label>设置6位密码
 <input id="clearPin1" type="password" inputmode="numeric" maxlength="6" placeholder="输入6位数字">
 </label>

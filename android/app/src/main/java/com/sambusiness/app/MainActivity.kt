@@ -12,6 +12,8 @@ import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
 import android.webkit.WebView
+import android.print.PrintManager
+import android.print.PrintAttributes
 import android.webkit.WebViewClient
 import android.webkit.WebChromeClient
 import android.webkit.ValueCallback
@@ -119,7 +121,31 @@ bluetoothAdapter = bluetoothManager.adapter
 }
     
     inner class AndroidBridge {
+        
+@JavascriptInterface
+fun printPage() {
+    runOnUiThread {
+        try {
+            val printManager =
+                getSystemService(PRINT_SERVICE) as PrintManager
 
+            val printAdapter =
+                webView.createPrintDocumentAdapter("SAM BUSINESS")
+
+            printManager.print(
+                "SAM BUSINESS",
+                printAdapter,
+                PrintAttributes.Builder().build()
+            )
+        } catch (e: Exception) {
+            Toast.makeText(
+                this@MainActivity,
+                "打印启动失败：" + e.message,
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+}
         @JavascriptInterface
 fun getPairedPrinters(): String {
     return this@MainActivity.getPairedPrinters()
